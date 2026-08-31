@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Quiz DP / CP — Je fais / Je délègue / J'escalade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg: #F3EDFC;
+    --white: #FFFFFF;
+    --dark: #242020;
+    --gray: #374151;
+    --purple: #8D4ED8;
+    --purple-dark: #6E35B0;
+    --purple-light: #EDE1FA;
+    --green: #1E9E5A;
+    --green-bg: #E6F7ED;
+    --red: #D64545;
+    --red-bg: #FCEAEA;
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(46, 20, 80, 0.10);
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0;
+    background: var(--bg);
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    color: var(--dark);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app{
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 24px 18px 48px;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand{
+    text-align:center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--purple-dark);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  h1{
+    font-size: 24px;
+    font-weight: 800;
+    text-align:center;
+    margin: 0 0 8px;
+    line-height:1.25;
+  }
+  .subtitle{
+    text-align:center;
+    color: var(--gray);
+    font-size: 14.5px;
+    line-height:1.5;
+    margin: 0 0 22px;
+  }
+  .card{
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 20px;
+  }
+
+  /* ---------- Start screen ---------- */
+  #screen-start .card{ text-align:center; }
+  .qr-wrap{
+    display:flex;
+    justify-content:center;
+    margin: 18px 0 14px;
+  }
+  #qrcode{
+    padding: 12px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #EEE6FB;
+  }
+  #qrcode img{ display:block; }
+  .qr-placeholder{
+    width: 168px;
+    min-height: 168px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-size: 12px;
+    line-height:1.5;
+    color: var(--purple-dark);
+    padding: 14px;
+  }
+  .url-row{
+    display:flex;
+    gap:8px;
+    margin-top: 14px;
+  }
+  .url-row input{
+    flex:1;
+    min-width:0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #E3D9F5;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    color: var(--gray);
+    background: #FAF7FE;
+  }
+  .btn-small{
+    border:none;
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    font-family:'Poppins',sans-serif;
+    font-weight:700;
+    font-size:12.5px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .hint{
+    font-size: 12px;
+    color: #8A8290;
+    margin-top: 10px;
+    line-height:1.5;
+  }
+  .btn-primary{
+    width:100%;
+    border:none;
+    background: var(--purple);
+    color: white;
+    font-family:'Poppins',sans-serif;
+    font-weight:700;
+    font-size: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    cursor:pointer;
+    margin-top: 22px;
+    box-shadow: 0 6px 16px rgba(141,78,216,0.35);
+  }
+  .btn-primary:active{ transform: scale(0.98); }
+  .legend{
+    display:flex;
+    justify-content:center;
+    gap: 14px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .legend span{
+    font-size: 11.5px;
+    font-weight:700;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: var(--purple-light);
+    color: var(--purple-dark);
+  }
+
+  /* ---------- Quiz screen ---------- */
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 16px;
+  }
+  .progress-track{
+    flex:1;
+    height: 8px;
+    background: #E6DBF7;
+    border-radius: 6px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background: var(--purple);
+    border-radius:6px;
+    transition: width .3s ease;
+  }
+  .progress-label{
+    font-size:12.5px;
+    font-weight:700;
+    color: var(--purple-dark);
+    white-space:nowrap;
+  }
+  .role-badge{
+    display:inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing:0.04em;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    color: white;
+  }
+  .role-DP{ background: #4C6FE7; }
+  .role-CP{ background: #E77A4C; }
+  .situation-lead{
+    font-weight: 700;
+    font-size: 15.5px;
+    margin: 0 0 6px;
+  }
+  .situation-text{
+    font-size: 14.5px;
+    color: var(--gray);
+    line-height:1.55;
+    margin: 0 0 18px;
+  }
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    width:100%;
+    text-align:left;
+    background: #FAF8FE;
+    border: 1.5px solid #EDE5FA;
+    border-radius: 14px;
+    padding: 14px 14px;
+    margin-bottom: 10px;
+    font-family:'Poppins',sans-serif;
+    cursor:pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .option:hover{ border-color: var(--purple); }
+  .option .letter{
+    flex-shrink:0;
+    width: 26px; height:26px;
+    border-radius:50%;
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    font-weight:800;
+    font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .option .opt-text{
+    font-size: 14px;
+    line-height:1.5;
+    color: var(--dark);
+    flex:1;
+  }
+  .option .tag{
+    display:none;
+    font-size: 10.5px;
+    font-weight:800;
+    letter-spacing:0.03em;
+    color: var(--purple-dark);
+    margin-top:5px;
+  }
+  .option.correct{
+    background: var(--green-bg);
+    border-color: var(--green);
+  }
+  .option.correct .letter{ background: var(--green); color:white; }
+  .option.correct .tag{ display:block; color: var(--green); }
+  .option.wrong{
+    background: var(--red-bg);
+    border-color: var(--red);
+  }
+  .option.wrong .letter{ background: var(--red); color:white; }
+  .option.wrong .tag{ display:block; color: var(--red); }
+  .option.disabled{ cursor:default; }
+  .option.dimmed{ opacity: 0.55; }
+
+  .why-box{
+    background: var(--purple-light);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height:1.55;
+    color: var(--purple-dark);
+    display:none;
+  }
+  .why-box b{ color: var(--dark); }
+
+  .btn-next{
+    width:100%;
+    border:none;
+    background: var(--dark);
+    color: white;
+    font-family:'Poppins',sans-serif;
+    font-weight:700;
+    font-size: 15px;
+    padding: 15px;
+    border-radius: 14px;
+    cursor:pointer;
+    margin-top: 18px;
+    display:none;
+  }
+
+  /* ---------- Result screen ---------- */
+  #screen-result .card{ text-align:center; }
+  .score-number{
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--purple);
+    line-height:1;
+    margin: 6px 0 2px;
+  }
+  .score-sub{
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 6px;
+  }
+  .score-msg{
+    font-size: 14.5px;
+    line-height:1.55;
+    color: var(--dark);
+    margin: 14px 0 6px;
+    padding: 14px 16px;
+    background: var(--purple-light);
+    border-radius: 14px;
+  }
+  .recap{
+    text-align:left;
+    margin-top: 20px;
+  }
+  .recap-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid #F1EAFB;
+    font-size: 13px;
+  }
+  .recap-item:last-child{ border-bottom:none; }
+  .recap-icon{
+    flex-shrink:0;
+    width:22px; height:22px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 12px;
+    font-weight:800;
+    color:white;
+  }
+  .recap-item.ok .recap-icon{ background: var(--green); }
+  .recap-item.ko .recap-icon{ background: var(--red); }
+  .recap-text{ color: var(--gray); line-height:1.4; }
+  .recap-text b{ color:var(--dark); }
+  .btn-restart{
+    width:100%;
+    border: 1.5px solid var(--purple);
+    background: white;
+    color: var(--purple-dark);
+    font-family:'Poppins',sans-serif;
+    font-weight:700;
+    font-size: 15px;
+    padding: 14px;
+    border-radius: 14px;
+    cursor:pointer;
+    margin-top: 22px;
+  }
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+  footer{
+    text-align:center;
+    font-size: 11.5px;
+    color: #B3A9C4;
+    margin-top: 26px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">Formation Gestion de Projet · Orange Store</div>
+
+  <!-- ===================== START ===================== -->
+  <div class="screen active" id="screen-start">
+    <h1>Je fais, je délègue,<br>ou j'escalade ?</h1>
+    <p class="subtitle">6 situations réelles de directeur de programme et de chef de projet.<br>Un seul choix à chaque fois — sans identifiant, sans compte.</p>
+
+    <div class="card">
+      <div class="qr-wrap"><div id="qrcode"></div></div>
+      <div class="url-row">
+        <input id="url-input" type="text" placeholder="Collez ici le lien public du quiz" />
+        <button class="btn-small" onclick="regenerateQR()">Générer</button>
+      </div>
+      <div class="hint">Scannez ce QR code pour ouvrir le quiz sur votre téléphone. Si vous partagez ce lien ailleurs, collez la nouvelle adresse ci-dessus puis cliquez sur « Générer ».</div>
+
+      <div class="legend">
+        <span>JE FAIS</span>
+        <span>JE DÉLÈGUE</span>
+        <span>J'ESCALADE</span>
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()">Commencer le quiz</button>
+    </div>
+    <footer>6 questions · environ 5 minutes</footer>
+  </div>
+
+  <!-- ===================== QUIZ ===================== -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label">1 / 6</div>
+    </div>
+
+    <div class="card">
+      <span class="role-badge" id="role-badge">DP</span>
+      <p class="situation-lead" id="situation-lead"></p>
+      <p class="situation-text" id="situation-text"></p>
+
+      <div id="options-container"></div>
+
+      <div class="why-box" id="why-box"></div>
+
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Question suivante</button>
+    </div>
+  </div>
+
+  <!-- ===================== RESULT ===================== -->
+  <div class="screen" id="screen-result">
+    <h1>Résultat</h1>
+    <div class="card">
+      <div class="score-sub">Votre score</div>
+      <div class="score-number" id="score-number">0 / 6</div>
+      <div class="score-msg" id="score-msg"></div>
+
+      <div class="recap" id="recap"></div>
+
+      <button class="btn-restart" onclick="restartQuiz()">Recommencer le quiz</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------------------------------------------------------------
+// Données du quiz
+// ---------------------------------------------------------------
+const QUESTIONS = [
+  {
+    role: "DP",
+    lead: "Je suis directeur de programme.",
+    text: "Deux projets de mon programme ont besoin du même expert métier en même temps. Les deux chefs de projet me disent que leur jalon saute sans lui. L'un des deux vient d'écrire directement au sponsor pour appuyer sa demande.",
+    options: [
+      { text: "Je tranche : je décide et je l'annonce aux deux chefs de projet en expliquant sur quel critère j'ai arbitré, et je préviens le sponsor que la décision est prise.", tag: "JE FAIS", correct: true },
+      { text: "Je demande aux deux chefs de projet de se mettre d'accord entre eux et de me dire ce qu'ils ont convenu.", tag: "JE DÉLÈGUE", correct: false },
+      { text: "Puisque le sponsor est déjà saisi, je lui transmets le dossier complet et j'attends sa décision pour la relayer aux équipes.", tag: "J'ESCALADE", correct: false }
+    ],
+    why: "Arbitrer entre les projets de son propre programme est le cœur du rôle du DP. Le court-circuit vers le sponsor n'est pas une raison d'escalader — c'est le signal qu'un arbitrage attendu n'a pas été rendu assez vite."
+  },
+  {
+    role: "DP",
+    lead: "Je suis directeur de programme.",
+    text: "À mi-parcours, il devient évident que le projet ne tiendra son objectif qu'avec un budget supérieur à l'engagement initial. Le sponsor a déjà dit en réunion qu'il n'y aurait « pas de rallonge cette année ».",
+    options: [
+      { text: "J'ajuste moi-même le périmètre à ce que le budget permet, sans rouvrir le sujet.", tag: "JE FAIS", correct: false },
+      { text: "Je demande aux chefs de projet et aux équipes de redoubler d'efforts pour absorber l'écart et tenir l'objectif initial.", tag: "JE DÉLÈGUE", correct: false },
+      { text: "Je prépare un point chiffré pour le sponsor et je demande un arbitrage explicite à la prochaine revue.", tag: "J'ESCALADE", correct: true }
+    ],
+    why: "La validation des investissements structurants relève du sponsor COMEX. Réduire le périmètre en silence ou faire absorber l'écart par les équipes revient à modifier l'objectif sans mandat — et à repousser la mauvaise nouvelle jusqu'au moment où elle coûte le plus cher."
+  },
+  {
+    role: "DP",
+    lead: "Je suis directeur de programme.",
+    text: "Le sponsor m'a fait une remarque désagréable en revue mensuelle : la fiche projet n'est pas à jour et le suivi ne reflète plus la réalité. Je sais que le chef de projet est très pris en ce moment.",
+    options: [
+      { text: "Je mets le tableau à jour le soir même : une heure de mon temps, et on n'en parle plus.", tag: "JE FAIS", correct: false },
+      { text: "Je vois le chef de projet, j'obtiens son engagement sur la mise à jour du tableau le jour fixe de la semaine.", tag: "JE DÉLÈGUE", correct: true },
+      { text: "Je réponds au sponsor que le chef de projet est surchargé et je demande qu'on allège sa charge.", tag: "J'ESCALADE", correct: false }
+    ],
+    why: "Formaliser et tenir le suivi est le travail du CP. Le faire à sa place soulage à court terme, mais le DP redevient chef de projet, le CP perd sa responsabilité — et la fiche sera de nouveau en retard le mois suivant."
+  },
+  {
+    role: "CP",
+    lead: "Je suis chef de projet.",
+    text: "Le projet doit intégrer une analyse d'impact sur les processus d'une direction dont je ne suis pas très proche. Le contributeur désigné n'a pas répondu à mes deux derniers messages, et le jalon s'approche.",
+    options: [
+      { text: "Je rédige moi-même une première version à partir de ce que je comprends de leurs processus, quitte à la faire corriger plus tard.", tag: "JE FAIS", correct: false },
+      { text: "J'appelle le contributeur pour obtenir une date ferme de livraison, et je lui apporte mon aide pour lui faciliter la tâche.", tag: "JE DÉLÈGUE", correct: true },
+      { text: "Je remonte au directeur de programme que le contributeur ne répond pas, et je lui demande d'intervenir auprès de son manager hiérarchique.", tag: "J'ESCALADE", correct: false }
+    ],
+    why: "Le contributeur apporte l'expertise métier et s'engage sur les livrables confiés. Une analyse produite sans le terrain est une fausse sécurité : elle passe le jalon et se paie au déploiement. Escalader après deux mails, sans avoir décroché son téléphone, c'est escalader trop tôt."
+  },
+  {
+    role: "CP",
+    lead: "Je suis chef de projet.",
+    text: "Le projet arrive en fin de phase et doit passer en Comex avant déploiement terrain. Je n'y suis jamais intervenu, et mon directeur de programme me propose de porter le dossier à ma place.",
+    options: [
+      { text: "Je prépare le dossier et je le présente moi-même, en demandant au DP de le relire avec moi avant la séance pour anticiper les questions.", tag: "JE FAIS", correct: true },
+      { text: "J'accepte sa proposition : je lui prépare un dossier complet et il le porte en séance.", tag: "JE DÉLÈGUE", correct: false },
+      { text: "Je demande au DP d'obtenir le Go directement auprès du sponsor, pour éviter un passage devant le Comex.", tag: "J'ESCALADE", correct: false }
+    ],
+    why: "Préparer et porter les passages de phase fait partie du rôle du CP. Celui qui connaît le dossier doit être celui qui le présente, sinon les questions restent sans réponse et la décision est reportée. Et sans Go du Comité Transfo, pas de déploiement terrain : le contourner n'est pas une option."
+  },
+  {
+    role: "CP",
+    lead: "Je suis chef de projet.",
+    text: "Une direction ne libère pas les personnes promises. J'ai relancé deux fois sans résultat, le jalon est menacé, et le directeur concerné siège au COMEX.",
+    options: [
+      { text: "Je réorganise le planning avec les personnes dont je dispose réellement et j'absorbe le retard comme je peux.", tag: "JE FAIS", correct: false },
+      { text: "Je demande à mes contributeurs actuels de prendre en charge, en plus, les tâches prévues pour les personnes manquantes.", tag: "JE DÉLÈGUE", correct: false },
+      { text: "J'informe mon directeur de programme et j'inscris le point bloquant au prochain Copil, avec l'impact chiffré sur le jalon.", tag: "J'ESCALADE", correct: true }
+    ],
+    why: "Lever les points bloquants est précisément la mission du Comité Transfo. Absorber en silence ou reporter la charge sur ceux qui sont déjà là, c'est fabriquer le point mort qu'on découvrira trop tard — signaler tôt n'est pas se plaindre."
+  }
+];
+
+// ---------------------------------------------------------------
+// État
+// ---------------------------------------------------------------
+let current = 0;
+let score = 0;
+let userAnswers = [];
+let qrObj = null;
+
+// ---------------------------------------------------------------
+// QR code
+// ---------------------------------------------------------------
+function isUsableUrl(url){
+  if(!url) return false;
+  if(url.length > 900) return false;
+  return /^https?:\/\//i.test(url);
+}
+
+function showQRPlaceholder(message){
+  const container = document.getElementById('qrcode');
+  container.innerHTML = '<div class="qr-placeholder">' + message + '</div>';
+}
+
+function regenerateQR(){
+  const url = document.getElementById('url-input').value.trim();
+  const container = document.getElementById('qrcode');
+
+  if(!isUsableUrl(url)){
+    showQRPlaceholder("Collez ci-dessous le lien public de partage de ce quiz, puis cliquez sur « Générer ».");
+    return;
+  }
+
+  container.innerHTML = '';
+  try{
+    qrObj = new QRCode(container, {
+      text: url,
+      width: 168,
+      height: 168,
+      colorDark: "#242020",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }catch(e){
+    showQRPlaceholder("Impossible de générer un QR à partir de ce lien (trop long ou invalide). Vérifiez qu'il s'agit bien du lien public de partage.");
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const here = window.location.href;
+  document.getElementById('url-input').value = isUsableUrl(here) ? here : '';
+  regenerateQR();
+});
+
+// ---------------------------------------------------------------
+// Navigation
+// ---------------------------------------------------------------
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startQuiz(){
+  current = 0;
+  score = 0;
+  userAnswers = [];
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  document.getElementById('progress-fill').style.width = ((current) / QUESTIONS.length * 100) + '%';
+  document.getElementById('progress-label').textContent = (current+1) + ' / ' + QUESTIONS.length;
+
+  const badge = document.getElementById('role-badge');
+  badge.textContent = q.role === 'DP' ? 'Directeur de programme' : 'Chef de projet';
+  badge.className = 'role-badge role-' + q.role;
+
+  document.getElementById('situation-lead').textContent = q.lead;
+  document.getElementById('situation-text').textContent = q.text;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const letters = ['A','B','C'];
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `
+      <span class="letter">${letters[idx]}</span>
+      <span class="opt-text">
+        ${opt.text}
+        <div class="tag">${opt.tag}</div>
+      </span>
+    `;
+    btn.onclick = () => selectOption(idx);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('why-box').style.display = 'none';
+  document.getElementById('why-box').innerHTML = '';
+  document.getElementById('btn-next').style.display = 'none';
+}
+
+function selectOption(idx){
+  const q = QUESTIONS[current];
+  const options = document.querySelectorAll('#options-container .option');
+
+  // lock all options
+  options.forEach(o => { o.classList.add('disabled'); o.onclick = null; });
+
+  const isCorrect = q.options[idx].correct;
+  if(isCorrect) score++;
+  userAnswers.push({ chosen: idx, correct: isCorrect });
+
+  options.forEach((o, i) => {
+    if(q.options[i].correct){
+      o.classList.add('correct');
+    } else if(i === idx){
+      o.classList.add('wrong');
+    } else {
+      o.classList.add('dimmed');
+    }
+  });
+
+  const whyBox = document.getElementById('why-box');
+  whyBox.innerHTML = '<b>' + (isCorrect ? 'Exact. ' : 'Pas tout à fait. ') + '</b>' + q.why;
+  whyBox.style.display = 'block';
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.textContent = (current === QUESTIONS.length - 1) ? 'Voir mon résultat' : 'Question suivante';
+  btnNext.style.display = 'block';
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= QUESTIONS.length){
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult(){
+  document.getElementById('progress-fill').style.width = '100%';
+  showScreen('screen-result');
+  document.getElementById('score-number').textContent = score + ' / ' + QUESTIONS.length;
+
+  let msg = '';
+  if(score === QUESTIONS.length){
+    msg = "Sans faute. Vous distinguez nettement ce qui relève de vous, de votre équipe, et de la gouvernance.";
+  } else if(score >= 4){
+    msg = "Bonne lecture générale des responsabilités — un ou deux réflexes à ajuster, en particulier sur la frontière entre déléguer et escalader.";
+  } else {
+    msg = "Les frontières entre « je fais », « je délègue » et « j'escalade » méritent d'être retravaillées ensemble : reprenez le détail ci-dessous.";
+  }
+  document.getElementById('score-msg').textContent = msg;
+
+  const recap = document.getElementById('recap');
+  recap.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const ans = userAnswers[i];
+    const div = document.createElement('div');
+    div.className = 'recap-item ' + (ans.correct ? 'ok' : 'ko');
+    div.innerHTML = `
+      <div class="recap-icon">${ans.correct ? '✓' : '✕'}</div>
+      <div class="recap-text"><b>Q${i+1} — ${q.role}.</b> Bonne réponse : ${q.options.find(o=>o.correct).tag}.</div>
+    `;
+    recap.appendChild(div);
+  });
+}
+
+function restartQuiz(){
+  startQuiz();
+}
+</script>
+</body>
+</html>
